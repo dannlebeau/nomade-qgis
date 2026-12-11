@@ -154,7 +154,7 @@ class VahaGISPlugin:
             self.dock.show_login(self.client.server, self._saved_email(), "{}\n{}".format(connection_error, reason))
             return
         self.offline_mode = True
-        unavailable = {l["id"] for l in data["layers"] if l["type"] == "geojson" and not offline.has_layer(l["id"])}
+        unavailable = {lyr["id"] for lyr in data["layers"] if lyr["type"] == "geojson" and not offline.has_layer(lyr["id"])}
         note = ("Modo sin conexión: el servidor no responde. Puedes usar las capas ya descargadas "
                 "hasta el {} ({} días). Presiona «Actualizar» para reconectar.").format(
                     data["valid_until"].strftime("%d-%m-%Y"), data["days_left"])
@@ -298,7 +298,7 @@ class VahaGISPlugin:
 
     def _add_default_base(self):
         """Primera capa del proyecto: pone debajo el mapa base por defecto del catálogo (OpenStreetMap)."""
-        base = next((l for l in self.dock.catalog if l.get("predeterminado")), None)
+        base = next((lyr for lyr in self.dock.catalog if lyr.get("predeterminado")), None)
         if base is None or self.offline_mode:
             return
         qgs_layer = xyz_layer(base, base["name"])

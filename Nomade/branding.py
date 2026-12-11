@@ -1,6 +1,5 @@
 """Identidad visual de Nomade dentro de QGIS: título, ícono de ventana y barra de estado."""
 
-from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QHBoxLayout, QLabel, QWidget
 
