@@ -301,8 +301,8 @@ class VahaGISDock(QDockWidget):
         tops, subs = {}, {}
         labels = dict(GROUPS)
         order = [key for key, _ in GROUPS]
-        for layer in sorted(layers, key=lambda l: (order.index(layer_group(l)) if layer_group(l) in order else 99,
-                                                   l["category"], not l.get("predeterminado"), l["name"])):
+        for layer in sorted(layers, key=lambda lyr: (order.index(layer_group(lyr)) if layer_group(lyr) in order else 99,
+                                                     lyr["category"], not lyr.get("predeterminado"), lyr["name"])):
             key = layer_group(layer)
             top = tops.get(key)
             if top is None:
