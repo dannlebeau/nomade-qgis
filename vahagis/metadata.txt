@@ -1,0 +1,33 @@
+[general]
+name=Nomade
+qgisMinimumVersion=3.16
+description=Plataforma SIG chilena: datos territoriales oficiales de Chile y herramientas profesionales sobre QGIS.
+about=Nomade reúne en QGIS la información territorial de Chile (IDE Chile y otras fuentes públicas) en GeoJSON, más liviano y rápido que el Shapefile. Las capas se organizan en mapas base abiertos, servidores públicos por ministerio (ArcGIS REST y WMS) y capas nacionales, regionales y comunales, incluyen metadatos ISO 19115/19139 según el perfil LAMP v2 del SNIT y se entregan según el plan: Básico y Pro para todo Chile, Institucional limitado a las comunas de cada municipio. Funciona sin conexión con las capas ya descargadas mientras la licencia esté vigente. Diseñado para municipalidades, consultoras y servicios públicos. Requiere una cuenta Nomade con licencia activa.
+version=0.15.1
+author=Dann LeBeau by Geopolis
+email=jcordova@geopolis.cl
+homepage=https://www.geopolis.cl/territorio-nomade
+repository=https://github.com/dannlebeau/nomade-qgis
+tracker=https://github.com/dannlebeau/nomade-qgis/issues
+category=Web
+icon=icon.png
+experimental=True
+deprecated=False
+hasProcessingProvider=no
+tags=chile, ide chile, snit, municipios, catastro, planificación territorial, geojson, metadatos, iso 19115
+changelog=
+    0.15.1 - Licencia GPL-2.0-or-later y enlaces al código y al registro de problemas, para publicar en el repositorio oficial de QGIS.
+    0.15.0 - Efecto lupa: al empezar un proyecto con territorio, lo de fuera queda atenuado y el territorio nítido, con su borde. Nuevas capas de metro y trenes de pasajeros.
+    0.14.0 - OpenStreetMap es el mapa base por defecto: sale primero y se pone debajo de la primera capa. Los demás mapas base dependen del plan. Los mapas de ArcGIS cargan solo las subcapas con datos en el territorio (los de CIREN se veían en blanco).
+    0.13.0 - Con licencia por territorio, los servidores públicos llegan recortados a él: los vectoriales de ArcGIS traen solo las entidades del territorio y los WMS y mapas ArcGIS se ven solo dentro de su límite. El catálogo ya no ofrece capas sin datos en el territorio.
+    0.11.2 - Análisis territorial: corrige el «Error de Python» con capas de geometrías mixtas (zonificación PRC); los errores se muestran en la ventana y en el registro de mensajes.
+    0.10.0 - Módulo de análisis territorial (Pro e Institucional): K-means, DBSCAN, zonas calientes Gi*, densidad y vecino más próximo.
+    0.9.0 - Sin selectores de región, provincia, comuna ni ámbito en el panel (pasan al portal master): el territorio es el de la licencia.
+    0.8.0 - Botón «Crear lámina» (A4/A3, horizontal o vertical): norte, leyenda, escala, fuente de datos (Plugin Nomade vía el servicio), fuente cartográfica y autor.
+    0.7.0 - Filtro por región, provincia, comuna y ámbito; las capas llegan recortadas al territorio elegido y las licencias por territorio quedan fijas en él.
+    0.6.0 - Catálogo por grupos (mapas base, servidores públicos por ministerio, nacional, regional y comunal), capas ArcGIS REST, cuenta regresiva de la licencia y créditos con enlaces.
+    0.5.0 - El producto pasa a llamarse Nomade (antes VahaGIS): plugin, panel, menú, barra de estado y portal. Las sesiones y la configuración guardadas se conservan.
+    0.4.0 - Nuevo ícono con acento chileno, autoría Dann LeBeau by Geopolis y pantalla de inicio actualizada.
+    0.3.0 - Modo sin conexión, metadatos ISO 19115/LAMP v2 en cada capa y planes Básico, Pro e Institucional.
+    0.2.0 - Marca VahaGIS en QGIS: título, ícono y barra de estado.
+    0.1.0 - Primera versión: inicio de sesión y catálogo de capas.
