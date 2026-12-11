@@ -88,4 +88,4 @@ def apply_metadata(qgs_layer, layer, server=""):
 
         qgs_layer.setMetadata(md)
     except Exception as err:  # Los metadatos nunca deben impedir cargar la capa.
-        QgsMessageLog.logMessage("No se pudieron aplicar los metadatos: {}".format(err), "Nomade", Qgis.Warning)
+        QgsMessageLog.logMessage("No se pudieron aplicar los metadatos: {}".format(err), "Nomade", Qgis.MessageLevel.Warning)

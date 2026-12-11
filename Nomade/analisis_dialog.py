@@ -42,7 +42,7 @@ class AnalisisDialog(QDialog):
         self.on_done = on_done  # callback(clave, capa_resultado, resumen)
 
         self.layer_combo = QgsMapLayerComboBox()
-        self.layer_combo.setFilters(QgsMapLayerProxyModel.VectorLayer)
+        self.layer_combo.setFilters(QgsMapLayerProxyModel.Filter.VectorLayer)
         self.analisis_combo = QComboBox()
         for key, label in ANALISIS:
             self.analisis_combo.addItem(label, key)
@@ -69,11 +69,11 @@ class AnalisisDialog(QDialog):
         self.proponer = QPushButton("Proponer valores para esta capa")
         self.proponer.clicked.connect(self._proponer)
         self.resultado = QLabel(); self.resultado.setWordWrap(True)
-        self.resultado.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.resultado.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
         buttons = QDialogButtonBox()
-        self.run_button = buttons.addButton("Ejecutar", QDialogButtonBox.AcceptRole)
-        buttons.addButton("Cerrar", QDialogButtonBox.RejectRole)
+        self.run_button = buttons.addButton("Ejecutar", QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.addButton("Cerrar", QDialogButtonBox.ButtonRole.RejectRole)
         buttons.accepted.connect(self.run)
         buttons.rejected.connect(self.reject)
 
@@ -123,7 +123,7 @@ class AnalisisDialog(QDialog):
         """Muestra el error en la ventana y deja el detalle completo en el registro de mensajes (pestaña Nomade)."""
         self.resultado.setText("{}: {}. El detalle quedó en Ver → Paneles → Registro de mensajes, pestaña Nomade."
                                .format(titulo, err))
-        QgsMessageLog.logMessage("{}\n{}".format(titulo, traceback.format_exc()), "Nomade", Qgis.Critical)
+        QgsMessageLog.logMessage("{}\n{}".format(titulo, traceback.format_exc()), "Nomade", Qgis.MessageLevel.Critical)
 
     def params(self):
         return {"kmeans": {"k": self.k.value()},
@@ -139,7 +139,7 @@ class AnalisisDialog(QDialog):
             return
         self.run_button.setEnabled(False)
         self.resultado.setText("Calculando…")
-        QApplication.setOverrideCursor(Qt.WaitCursor)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         QApplication.processEvents()
         try:
             out, resumen = ejecutar(self.clave(), layer, **self.params())

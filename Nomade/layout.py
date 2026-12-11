@@ -64,7 +64,7 @@ def is_background(qgs_layer):
     mark = qgs_layer.customProperty(PROP_FONDO)
     if mark is not None:
         return mark in (True, "true", "1", 1)
-    return qgs_layer.type() == QgsMapLayer.RasterLayer  # capas ajenas a Nomade: toda imagen es fondo
+    return qgs_layer.type() == QgsMapLayer.LayerType.RasterLayer  # capas ajenas a Nomade: toda imagen es fondo
 
 
 def _unique(items):
@@ -148,7 +148,7 @@ def build_layout(project, canvas, size="A4", orientation="horizontal", author=""
     norte.setId("norte")
     norte.setPicturePath(NORTE)
     norte.setLinkedMap(mapa)
-    norte.setNorthMode(QgsLayoutItemPicture.GridNorth)
+    norte.setNorthMode(QgsLayoutItemPicture.NorthMode.GridNorth)
     norte.attemptMove(QgsLayoutPoint(margin, margin))
     norte.attemptResize(QgsLayoutSize(12 * k, 20 * k))
     layout.addLayoutItem(norte)
@@ -170,23 +170,23 @@ def build_layout(project, canvas, size="A4", orientation="horizontal", author=""
             if _grupo_capa(node.parent()):
                 # La copia de la leyenda comparte la capa de grupo con el proyecto: quitar el nodo
                 # la sacaría también del grupo real (y el servicio dejaría de verse recortado). Se oculta.
-                QgsLegendRenderer.setNodeLegendStyle(node, QgsLegendStyle.Hidden)
+                QgsLegendRenderer.setNodeLegendStyle(node, QgsLegendStyle.Style.Hidden)
                 QgsMapLayerLegendUtils.setLegendNodeOrder(node, [])  # sin símbolos: el título oculto no basta
                 leyenda.model().refreshLayerLegend(node)
             else:
                 node.parent().removeChildNode(node)
     for group in tree.findGroups(True):
         if _grupo_capa(group):  # servicio recortado: basta el nombre de su capa, sin el título del grupo
-            QgsLegendRenderer.setNodeLegendStyle(group, QgsLegendStyle.Hidden)
-    leyenda.rstyle(QgsLegendStyle.Title).setTextFormat(_font(12 * k))
-    leyenda.rstyle(QgsLegendStyle.Group).setTextFormat(_font(10 * k))
-    leyenda.rstyle(QgsLegendStyle.Subgroup).setTextFormat(_font(10 * k))
-    leyenda.rstyle(QgsLegendStyle.SymbolLabel).setTextFormat(_font(8 * k))
+            QgsLegendRenderer.setNodeLegendStyle(group, QgsLegendStyle.Style.Hidden)
+    leyenda.rstyle(QgsLegendStyle.Style.Title).setTextFormat(_font(12 * k))
+    leyenda.rstyle(QgsLegendStyle.Style.Group).setTextFormat(_font(10 * k))
+    leyenda.rstyle(QgsLegendStyle.Style.Subgroup).setTextFormat(_font(10 * k))
+    leyenda.rstyle(QgsLegendStyle.Style.SymbolLabel).setTextFormat(_font(8 * k))
     leyenda.setBoxSpace(3 * k)
     _white_box(leyenda)
     layout.addLayoutItem(leyenda)
     leyenda.adjustBoxSize()
-    leyenda.setReferencePoint(QgsLayoutItem.LowerLeft)
+    leyenda.setReferencePoint(QgsLayoutItem.ReferencePoint.LowerLeft)
     leyenda.attemptMove(QgsLayoutPoint(margin, height - margin))
 
     # Abajo a la derecha: escala y textos de fuentes, sobre un recuadro blanco.
@@ -208,7 +208,7 @@ def build_layout(project, canvas, size="A4", orientation="horizontal", author=""
 
     fondo = QgsLayoutItemShape(layout)
     fondo.setId("recuadro fuentes")
-    fondo.setShapeType(QgsLayoutItemShape.Rectangle)
+    fondo.setShapeType(QgsLayoutItemShape.Shape.Rectangle)
     fondo.setSymbol(QgsFillSymbol.createSimple({"color": "255,255,255,255", "outline_color": "156,163,175,255",
                                                 "outline_width": "0.2"}))
     fondo.attemptMove(QgsLayoutPoint(x0, y0))
@@ -219,14 +219,14 @@ def build_layout(project, canvas, size="A4", orientation="horizontal", author=""
     escala.setId("escala")
     escala.setStyle("Single Box")
     escala.setLinkedMap(mapa)
-    escala.applyDefaultSize(QgsUnitTypes.DistanceKilometers if mapa.scale() > 20000 else QgsUnitTypes.DistanceMeters)
+    escala.applyDefaultSize(QgsUnitTypes.DistanceUnit.DistanceKilometers if mapa.scale() > 20000 else QgsUnitTypes.DistanceUnit.DistanceMeters)
     escala.setNumberOfSegmentsLeft(0)
     escala.setNumberOfSegments(4)
     escala.setHeight(1.6 * k)
     escala.setTextFormat(_font(7 * k))
     escala.setBackgroundEnabled(False)
     # Tramos redondos que caben en la mitad del recuadro: deja sitio a la etiqueta de unidades.
-    escala.setSegmentSizeMode(QgsScaleBarSettings.SegmentSizeFitWidth)
+    escala.setSegmentSizeMode(QgsScaleBarSettings.SegmentSizeMode.SegmentSizeFitWidth)
     escala.setMinimumBarWidth(box_w * 0.3)
     escala.setMaximumBarWidth(box_w * 0.5)
     formato = QgsBasicNumericFormat()
@@ -244,9 +244,9 @@ def build_layout(project, canvas, size="A4", orientation="horizontal", author=""
     numerica.setTextFormat(_font(8 * k, bold=True))
     numerica.setBackgroundEnabled(False)
     numerica.setNumericFormat(formato.clone())
-    numerica.setAlignment(QgsScaleBarSettings.AlignRight)
+    numerica.setAlignment(QgsScaleBarSettings.Alignment.AlignRight)
     layout.addLayoutItem(numerica)
-    numerica.setReferencePoint(QgsLayoutItem.UpperRight)
+    numerica.setReferencePoint(QgsLayoutItem.ReferencePoint.UpperRight)
     numerica.attemptMove(QgsLayoutPoint(x0 + box_w - pad, y0 + pad + 3.5 * k))  # junto a la barra
 
     texto = QgsLayoutItemLabel(layout)
