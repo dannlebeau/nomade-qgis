@@ -49,7 +49,7 @@ def _run(alg, params):
 def metric_crs(layer):
     """CRS en metros para la capa: el suyo si ya es métrico; si no, la zona UTM de su centro."""
     crs = layer.crs()
-    if crs.isValid() and not crs.isGeographic() and crs.mapUnits() == QgsUnitTypes.DistanceMeters:
+    if crs.isValid() and not crs.isGeographic() and crs.mapUnits() == QgsUnitTypes.DistanceUnit.DistanceMeters:
         return crs
     ext = layer.extent()
     if crs.isValid() and not crs.isGeographic():  # otra unidad: se pasa por grados
@@ -77,7 +77,7 @@ def puntos(layer):
     prov = out.dataProvider()
     prov.addAttributes(layer.fields().toList())
     out.updateFields()
-    simple = QgsWkbTypes.flatType(layer.wkbType()) == QgsWkbTypes.Point
+    simple = QgsWkbTypes.flatType(layer.wkbType()) == QgsWkbTypes.Type.Point
     nuevas = []
     for f in layer.getFeatures():
         g = f.geometry()
@@ -271,7 +271,7 @@ def densidad(layer, radio=1000, pixel=100):
     stats = out.dataProvider().bandStatistics(1)
     maximo = stats.maximumValue or 1
     shader_fn = QgsColorRampShader(0, maximo)
-    shader_fn.setColorRampType(QgsColorRampShader.Interpolated)
+    shader_fn.setColorRampType(QgsColorRampShader.Type.Interpolated)
     shader_fn.setColorRampItemList([
         QgsColorRampShader.ColorRampItem(0, QColor(255, 255, 178, 0), "0"),
         QgsColorRampShader.ColorRampItem(maximo * 0.25, QColor("#fecc5c"), "Baja"),

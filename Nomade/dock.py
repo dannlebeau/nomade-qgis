@@ -94,10 +94,10 @@ class VahaGISDock(QDockWidget):
 
         header = QLabel()
         header.setPixmap(QIcon(ICON).pixmap(72, 72))
-        header.setAlignment(Qt.AlignCenter)
+        header.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(header)
         title = QLabel("<h2 style='margin:0'>Nomade</h2>")
-        title.setAlignment(Qt.AlignCenter)
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
         chile = QHBoxLayout()
         chile.addStretch()
@@ -110,14 +110,14 @@ class VahaGISDock(QDockWidget):
         intro = QLabel("Ingresa con tu cuenta Nomade para acceder al catálogo de capas, "
                        "con metadatos ISO 19115 y disponibles también sin conexión.")
         intro.setWordWrap(True)
-        intro.setAlignment(Qt.AlignCenter)
+        intro.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(intro)
 
         form = QFormLayout()
         self.server_edit = QLineEdit()
         self.email_edit = QLineEdit()
         self.password_edit = QLineEdit()
-        self.password_edit.setEchoMode(QLineEdit.Password)
+        self.password_edit.setEchoMode(QLineEdit.EchoMode.Password)
         self.password_edit.returnPressed.connect(self._emit_login)
         form.addRow("Servidor", self.server_edit)
         form.addRow("Correo", self.email_edit)
@@ -142,8 +142,8 @@ class VahaGISDock(QDockWidget):
             "Nomade {} · <a href='{}'>Dann LeBeau</a> by <a href='{}'>Geopolis</a>".format(
                 VERSION, PERFIL_AUTOR, PERFIL_EMPRESA))
         label.setOpenExternalLinks(True)
-        label.setTextInteractionFlags(Qt.TextBrowserInteraction)
-        label.setAlignment(Qt.AlignCenter)
+        label.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         label.setStyleSheet("color: #6b7280; font-size: 10px;")
         return label
 
@@ -307,7 +307,7 @@ class VahaGISDock(QDockWidget):
             top = tops.get(key)
             if top is None:
                 top = QTreeWidgetItem(self.tree, [labels.get(key, key.capitalize())])
-                top.setFlags(Qt.ItemIsEnabled)
+                top.setFlags(Qt.ItemFlag.ItemIsEnabled)
                 font = top.font(0)
                 font.setBold(True)
                 top.setFont(0, font)
@@ -319,11 +319,11 @@ class VahaGISDock(QDockWidget):
                 group = subs[(key, layer["category"])] = top  # sin subgrupo repetido («Mapas base › Mapas base»)
             if group is None:
                 group = QTreeWidgetItem(top, [layer["category"]])
-                group.setFlags(Qt.ItemIsEnabled)
+                group.setFlags(Qt.ItemFlag.ItemIsEnabled)
                 group.setExpanded(key != "servidores")  # los ministerios parten cerrados: son muchos
                 subs[(key, layer["category"])] = group
             item = QTreeWidgetItem(group, [layer["name"], TYPE_LABELS.get(layer["type"], layer["type"])])
-            item.setData(0, Qt.UserRole, layer)
+            item.setData(0, Qt.ItemDataRole.UserRole, layer)
             tooltip = layer.get("description") or layer["name"]
             if layer.get("attribution"):
                 tooltip += "\nFuente: " + layer["attribution"]
@@ -352,7 +352,7 @@ class VahaGISDock(QDockWidget):
         )
 
     def _emit_layer(self, item):
-        layer = item.data(0, Qt.UserRole) if item else None
+        layer = item.data(0, Qt.ItemDataRole.UserRole) if item else None
         if layer:
             self.layer_requested.emit(layer)
         else:
@@ -382,7 +382,7 @@ class VahaGISDock(QDockWidget):
 
         def walk(item, parent_match):
             match = parent_match or text in item.text(0).lower()
-            layer = item.data(0, Qt.UserRole)
+            layer = item.data(0, Qt.ItemDataRole.UserRole)
             if layer:
                 shown = bool(match and layer_visible(layer))
                 item.setHidden(not shown)

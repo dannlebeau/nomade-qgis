@@ -58,7 +58,7 @@ class VahaGISPlugin:
         self.dock.layout_requested.connect(self.create_layout)
         self.dock.analysis_requested.connect(self.open_analysis)
         self.dock.visibilityChanged.connect(self.action.setChecked)
-        self.iface.addDockWidget(Qt.RightDockWidgetArea, self.dock)
+        self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
         self.branding.apply()
 
         self.flush_timer.start()
@@ -205,16 +205,16 @@ class VahaGISPlugin:
             else:
                 qgs_layer = QgsRasterLayer(layer["source"], name, "wms")
         except ApiError as err:
-            self._message("No se pudo cargar «{}»: {}".format(name, err), Qgis.Warning)
+            self._message("No se pudo cargar «{}»: {}".format(name, err), Qgis.MessageLevel.Warning)
             return
 
         if not qgs_layer.isValid():
             if layer.get("externo"):
                 self._message("«{}» es un servicio externo de {} y no respondió. No depende de Nomade: "
                               "inténtalo más tarde.".format(layer["name"], layer.get("attribution") or "otro organismo"),
-                              Qgis.Warning)
+                              Qgis.MessageLevel.Warning)
             else:
-                self._message("La capa «{}» no es válida.".format(name), Qgis.Warning)
+                self._message("La capa «{}» no es válida.".format(name), Qgis.MessageLevel.Warning)
             return
         if layer.get("attribution"):
             set_attribution(qgs_layer, layer["attribution"])
@@ -257,7 +257,7 @@ class VahaGISPlugin:
         if not capas:
             self._message("«{}» es un servicio externo de {} y no respondió. No depende de Nomade: "
                           "inténtalo más tarde.".format(layer["name"], layer.get("attribution") or "otro organismo"),
-                          Qgis.Warning)
+                          Qgis.MessageLevel.Warning)
             return
         project = QgsProject.instance()
         if limite:
@@ -354,7 +354,7 @@ class VahaGISPlugin:
             except ApiError as err:
                 if not os.path.exists(path):
                     self._message("«{}» se cargó sin recortar: no se pudo obtener el límite de {} ({})."
-                                  .format(layer["name"], self.dock.selection_label(), err), Qgis.Warning)
+                                  .format(layer["name"], self.dock.selection_label(), err), Qgis.MessageLevel.Warning)
                     return None
         return path if os.path.exists(path) else None
 
@@ -368,7 +368,7 @@ class VahaGISPlugin:
             n = recorte.recortar_vectorial(qgs_layer, recorte.limite_geometria(limite), path, QgsProject.instance())
         except Exception as err:  # el servicio puede cortar la conexión a mitad de la lectura
             self._message("«{}» se cargó sin recortar al límite (solo a su recuadro): {}".format(layer["name"], err),
-                          Qgis.Warning)
+                          Qgis.MessageLevel.Warning)
             return qgs_layer
         if n == 0:
             self._message("«{}» no tiene entidades en {}: no se agregó.".format(layer["name"], self.dock.selection_label()))
@@ -397,7 +397,7 @@ class VahaGISPlugin:
         try:
             mask = recorte.mascara(limite, "Recorte · {}".format(self.dock.selection_label()))
         except recorte.RecorteError as err:
-            self._message("«{}» se cargó sin recortar: {}.".format(name, err), Qgis.Warning)
+            self._message("«{}» se cargó sin recortar: {}.".format(name, err), Qgis.MessageLevel.Warning)
             sin_recorte()
             return
         recorte.agregar_enmascarada(project, qgs_layer, mask, name)
@@ -422,7 +422,7 @@ class VahaGISPlugin:
         """Crea la lámina con la vista actual, la agrega al proyecto y la abre en el diseñador."""
         project = QgsProject.instance()
         if not any(n.isVisible() for n in project.layerTreeRoot().findLayers()):
-            self._message("Agrega al menos una capa visible antes de crear la lámina.", Qgis.Warning)
+            self._message("Agrega al menos una capa visible antes de crear la lámina.", Qgis.MessageLevel.Warning)
             return
         user, org = getattr(self, "session", (None, None))
         author = (user or {}).get("name") or ""
@@ -443,7 +443,7 @@ class VahaGISPlugin:
         """Ventana de análisis territorial; el permiso viene del plan de la organización (/api/me)."""
         user, org = getattr(self, "session", (None, None))
         if user is None or not analysis_allowed(org):
-            self._message("El análisis territorial está incluido en los planes Pro e Institucional.", Qgis.Warning)
+            self._message("El análisis territorial está incluido en los planes Pro e Institucional.", Qgis.MessageLevel.Warning)
             return
         from .analisis_dialog import AnalisisDialog  # carga Processing solo cuando se usa
         if getattr(self, "analysis_dialog", None) is None:
@@ -490,5 +490,5 @@ class VahaGISPlugin:
             # Se reintenta en el siguiente ciclo sin acumular sin límite.
             self.pending_events = (events + self.pending_events)[-500:]
 
-    def _message(self, text, level=Qgis.Info):
+    def _message(self, text, level=Qgis.MessageLevel.Info):
         self.iface.messageBar().pushMessage("Nomade", text, level=level, duration=6)

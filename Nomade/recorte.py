@@ -56,7 +56,7 @@ def recortar_vectorial(layer, limite, path, project):
     options.fileEncoding = "UTF-8"
     writer = QgsVectorFileWriter.create(path, layer.fields(), QgsWkbTypes.multiType(layer.wkbType()), WGS84,
                                         project.transformContext(), options)
-    if writer.hasError() != QgsVectorFileWriter.NoError:
+    if writer.hasError() != QgsVectorFileWriter.WriterError.NoError:
         raise RecorteError(writer.errorMessage())
     n = 0
     request = QgsFeatureRequest().setFilterRect(limite_capa.boundingBox())
@@ -87,8 +87,8 @@ def mascara(path, nombre):
     if not mask.isValid():
         raise RecorteError("el límite del territorio no se pudo leer")
     mask.renderer().setSymbol(QgsFillSymbol.createSimple({"color": "0,0,0,255", "outline_style": "no"}))
-    mask.setBlendMode(QPainter.CompositionMode_DestinationIn)
-    mask.setFlags(mask.flags() & ~QgsMapLayer.Identifiable)
+    mask.setBlendMode(QPainter.CompositionMode.CompositionMode_DestinationIn)
+    mask.setFlags(mask.flags() & ~QgsMapLayer.LayerFlag.Identifiable)
     mask.setCustomProperty(PROP_MASCARA, True)
     return mask
 
@@ -109,7 +109,7 @@ def lupa(path, nombre, opacidad=LUPA_OPACIDAD):
                                        "outline_color": "60,60,60,230", "outline_width": "0.6",
                                        "outline_width_unit": "MM"})
     capa.setRenderer(QgsInvertedPolygonRenderer(QgsSingleSymbolRenderer(velo)))
-    capa.setFlags(capa.flags() & ~QgsMapLayer.Identifiable)
+    capa.setFlags(capa.flags() & ~QgsMapLayer.LayerFlag.Identifiable)
     capa.setCustomProperty(PROP_MASCARA, True)  # no va en la leyenda ni en las fuentes de la lámina
     return capa
 
