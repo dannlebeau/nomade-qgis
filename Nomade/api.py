@@ -2,6 +2,7 @@
 
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from qgis.core import QgsSettings
@@ -36,15 +37,23 @@ class VahaGISClient:
     def token(self, value):
         self.settings.setValue("vahagis/token", value or "")
 
+    def clear_token(self):
+        """Olvida el token de la sesión (al cerrar sesión o si el servidor lo rechaza)."""
+        self.settings.remove("vahagis/token")
+
     def _request(self, method, path, body=None, raw=False):
         url = path if path.startswith("http") else self.server + path
+        # Solo http y https: el servidor lo escribe el usuario y urlopen también abriría file:// y otros esquemas.
+        if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+            raise ApiError("La dirección del servidor debe empezar con http:// o https://")
         data = json.dumps(body).encode("utf-8") if body is not None else None
         req = urllib.request.Request(url, data=data, method=method)
         req.add_header("Content-Type", "application/json")
         if self.token:
             req.add_header("Authorization", "Bearer " + self.token)
         try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
+            # Excepción B310 acotada a la línea siguiente: el esquema ya se validó arriba.
+            with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:  # nosec B310
                 content = resp.read()
         except urllib.error.HTTPError as err:
             try:
@@ -52,7 +61,7 @@ class VahaGISClient:
             except Exception:
                 message = None
             if err.code == 401:
-                self.token = ""
+                self.clear_token()
             raise ApiError(message or "Error {} del servidor".format(err.code), err.code)
         except urllib.error.URLError as err:
             raise ApiError("No se pudo conectar con {} ({})".format(self.server, err.reason))
@@ -66,7 +75,7 @@ class VahaGISClient:
         return data
 
     def logout(self):
-        self.token = ""
+        self.clear_token()
 
     def me(self):
         return self._request("GET", "/api/me")

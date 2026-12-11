@@ -8,7 +8,11 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) 
 
 ### Fixed
 
-- La carpeta del plugin pasa a `Nomade/`, con mayúscula, igual que el paquete registrado en plugins.qgis.org, que rechazaba el ZIP con la carpeta `nomade`. Plugin 0.15.3, copiado desde `dannlebeau/plugin-Nomade` (PR #18).
+- La carpeta del plugin pasa a `Nomade/`, con mayúscula, igual que el paquete registrado en plugins.qgis.org, que rechazaba el ZIP con la carpeta `nomade`. Plugin 0.15.4, copiado desde `dannlebeau/plugin-Nomade` (PR #18).
+
+### Security
+
+- El cliente solo abre direcciones `http://` o `https://` en el campo «Servidor» (Bandit B310) y el token de la sesión se borra con `clear_token()` (B105, falso positivo).
 
 ## [0.15.2] - 2026-12-11
 
