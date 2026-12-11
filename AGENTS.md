@@ -14,17 +14,17 @@ Copia pública del plugin de QGIS de Nomade, la que enlaza el repositorio oficia
 
 | Carpeta | Contenido |
 |---|---|
-| `nomade/` | El plugin (Python, PyQGIS). No renombrar: es el identificador del plugin en QGIS |
+| `Nomade/` | El plugin (Python, PyQGIS). No renombrar: es el identificador del plugin en QGIS |
 
 ## Comandos
 
 ```sh
 # ZIP para subir a plugins.qgis.org o instalar desde ZIP
-git archive --format=zip -o nomade.zip HEAD nomade
+git archive --format=zip -o nomade.zip HEAD Nomade
 ```
 
 ## Flujo de trabajo
 
-- El plugin se desarrolla en `dannlebeau/plugin-Nomade` (`plugin/nomade/`). Aquí entra una copia por cada versión publicada, con `git archive <commit>:plugin nomade`.
-- La versión de `CHANGELOG.md` es la misma de `nomade/metadata.txt`; cada versión que se sube a plugins.qgis.org debe ser nueva.
+- El plugin se desarrolla en `dannlebeau/plugin-Nomade` (`plugin/Nomade/`). Aquí entra una copia por cada versión publicada, con `git archive <commit>:plugin Nomade`.
+- La versión de `CHANGELOG.md` es la misma de `Nomade/metadata.txt`; cada versión que se sube a plugins.qgis.org debe ser nueva.
 - Antes de copiar, revisa que no entren secretos, direcciones internas ni datos.
