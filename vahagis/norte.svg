@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 100" width="60" height="100">
+  <!-- Flecha de norte de las láminas Nomade: mitad blanca y mitad negra, contorno negro. -->
+  <polygon points="30,4 6,92 30,76" fill="#ffffff" stroke="#000000" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="30,4 54,92 30,76" fill="#000000" stroke="#000000" stroke-width="3" stroke-linejoin="round"/>
+</svg>
