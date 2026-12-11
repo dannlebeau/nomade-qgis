@@ -4,7 +4,7 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
 El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
-## [0.15.3] - 2026-12-11
+## [0.15.4] - 2026-12-11
 
 ### Fixed
 
@@ -26,6 +26,6 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) 
 
 - Versión inicial del repositorio público: el plugin de QGIS de Nomade (`vahagis/`, versión 0.15.1), copiado desde `dannlebeau/plugin-Nomade`, con licencia GPL-2.0-or-later. Es el código que enlaza el repositorio oficial de QGIS.
 
-[0.15.3]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.2...v0.15.3
+[0.15.4]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.2...v0.15.4
 [0.15.2]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.1...v0.15.2
 [0.15.1]: https://github.com/dannlebeau/nomade-qgis/releases/tag/v0.15.1
