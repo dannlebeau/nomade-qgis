@@ -15,7 +15,7 @@ Desde QGIS: **Complementos → Administrar e instalar complementos**, buscar «N
 Para instalarlo desde este repositorio, genera el ZIP y usa **Instalar a partir de ZIP**:
 
 ```sh
-git archive --format=zip -o nomade.zip HEAD vahagis
+git archive --format=zip -o nomade.zip HEAD nomade
 ```
 
 ## Uso
@@ -34,7 +34,7 @@ Contraseña: <tu contraseña>
 
 | Carpeta | Qué hay |
 |---|---|
-| `vahagis/` | El plugin (el nombre de la carpeta es el identificador del plugin en QGIS) |
+| `nomade/` | El plugin (el nombre de la carpeta es el identificador del plugin en QGIS) |
 
 ## Contribuir
 

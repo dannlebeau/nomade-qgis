@@ -14,17 +14,17 @@ Copia pública del plugin de QGIS de Nomade, la que enlaza el repositorio oficia
 
 | Carpeta | Contenido |
 |---|---|
-| `vahagis/` | El plugin (Python, PyQGIS). No renombrar: es el identificador del plugin en QGIS |
+| `nomade/` | El plugin (Python, PyQGIS). No renombrar: es el identificador del plugin en QGIS |
 
 ## Comandos
 
 ```sh
 # ZIP para subir a plugins.qgis.org o instalar desde ZIP
-git archive --format=zip -o nomade.zip HEAD vahagis
+git archive --format=zip -o nomade.zip HEAD nomade
 ```
 
 ## Flujo de trabajo
 
-- El plugin se desarrolla en `dannlebeau/plugin-Nomade` (`plugin/vahagis/`). Aquí entra una copia por cada versión publicada, con `git archive <commit>:plugin vahagis`.
-- La versión de `CHANGELOG.md` es la misma de `vahagis/metadata.txt`; cada versión que se sube a plugins.qgis.org debe ser nueva.
+- El plugin se desarrolla en `dannlebeau/plugin-Nomade` (`plugin/nomade/`). Aquí entra una copia por cada versión publicada, con `git archive <commit>:plugin nomade`.
+- La versión de `CHANGELOG.md` es la misma de `nomade/metadata.txt`; cada versión que se sube a plugins.qgis.org debe ser nueva.
 - Antes de copiar, revisa que no entren secretos, direcciones internas ni datos.
