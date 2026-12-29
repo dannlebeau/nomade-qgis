@@ -119,6 +119,22 @@ class VahaGISPlugin:
         self.branding.set_session(None, None)
         self.dock.show_login(self.client.server, self._saved_email())
 
+    def _session_closed(self, err):
+        """Otro ingreso con el mismo usuario, o el administrador, cerró esta sesión.
+
+        Vuelve al inicio de sesión con el aviso del servidor y borra lo guardado para el modo sin
+        conexión: si no, la cuenta compartida seguiría sirviendo sin conexión en el equipo desplazado.
+        """
+        self.client.logout()
+        offline.clear()
+        self._dpa = None
+        self.session = (None, None)
+        self._close_analysis()
+        self.offline_mode = False
+        self.branding.set_session(None, None)
+        self.dock.show_login(self.client.server, self._saved_email(), str(err))
+        self._message(str(err), Qgis.MessageLevel.Warning)
+
     def load_catalog(self, silent=False):
         try:
             me = self.client.me()
@@ -127,6 +143,9 @@ class VahaGISPlugin:
             if err.status is None:
                 # Sin conexión con el servidor: se usa lo guardado, si el plazo del plan sigue vigente.
                 self._open_offline(str(err))
+                return
+            if err.sesion_cerrada:
+                self._session_closed(err)
                 return
             message = "" if silent and err.status == 401 else str(err)
             if err.status in (401, 403):
@@ -205,6 +224,9 @@ class VahaGISPlugin:
             else:
                 qgs_layer = QgsRasterLayer(layer["source"], name, "wms")
         except ApiError as err:
+            if err.sesion_cerrada:
+                self._session_closed(err)
+                return
             self._message("No se pudo cargar «{}»: {}".format(name, err), Qgis.MessageLevel.Warning)
             return
 
@@ -221,6 +243,7 @@ class VahaGISPlugin:
         # La lámina reconoce sus fuentes por esta marca: «vía [servicio]» o imagen de fondo.
         mark_layer(qgs_layer, layer, background=layer_group(layer) == "base")
         apply_metadata(qgs_layer, layer, self.client.server)
+        self._apply_style(qgs_layer, layer, name)
         if limite and qgs_layer.type() == QgsMapLayerType.RasterLayer:
             self._add_masked(qgs_layer, limite, name)
         else:
@@ -232,6 +255,33 @@ class VahaGISPlugin:
             self.zoom_to(selection)  # primera capa del proyecto: se parte mirando el territorio
         self.dock.set_status("Capa «{}» agregada.".format(name))
         self.track("capa_cargada", name)
+
+    def _apply_style(self, qgs_layer, layer, name):
+        """Aplica el estilo con que el servidor publica la capa (QML), si tiene uno.
+
+        Queda en la caché para abrirla igual sin conexión. El estilo es un extra: si no se puede traer o
+        aplicar, la capa se agrega de todos modos con el símbolo que elija QGIS.
+        """
+        if not layer.get("estilo"):
+            return
+        path = offline.estilo_path(layer["id"])
+        try:
+            if not self.offline_mode:
+                content = self.client.download(layer["estilo"])
+                with open(path, "wb") as fh:
+                    fh.write(content)
+            if not os.path.exists(path):
+                return
+            _, ok = qgs_layer.loadNamedStyle(path)
+        except ApiError as err:
+            if not os.path.exists(path):
+                self._message("«{}» se cargó sin su estilo: {}".format(name, err))
+            return
+        except OSError as err:
+            self._message("«{}» se cargó sin su estilo: {}".format(name, err))
+            return
+        if not ok:
+            self._message("«{}» se cargó sin su estilo: QGIS no pudo aplicarlo.".format(name))
 
     @staticmethod
     def _arcgis_map(layer, sub, name):

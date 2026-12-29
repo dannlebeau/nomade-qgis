@@ -4,6 +4,25 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
 El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.20.0] - 2026-12-29
+
+Sincronización con el código del plugin que publica el servidor, seis versiones después de la 0.15.6. Plugin 0.20.0, copiado desde `joma-labs/nomade`.
+
+### Added
+
+- **Las capas con estilo propio llegan ya dibujadas** (0.20.0): las que tienen un estilo en Nomade se cargan como corresponde, sin aplicar el `.qml` a mano, por ejemplo las empresas del SII separadas por el destino del predio. El estilo queda guardado para usarlo también sin conexión. Necesita el servidor 0.41.0 o posterior; con uno anterior las capas se cargan como siempre.
+- **Datos disponibles en el panel** (0.19.0): sobre el tiempo de uso aparece cuántos datos de Nomade hay para el territorio de la licencia. Necesita el servidor 0.37.0 o posterior.
+- **Cómo citar el plugin en formato APA 7** (0.17.0), bajo la autoría y con un enlace que copia la cita. El pie pasa a mostrar la versión real del plugin, que antes decía 0.10.0.
+- **Tiempo de uso que le queda a la licencia** (0.16.0), en días y horas, actualizado cada minuto, y la carpeta OCUC · Gratis.
+
+### Changed
+
+- **Un equipo y una sesión activa por usuario** (0.18.0): el plugin envía un identificador de esta instalación de QGIS al ingresar. Para usar otro equipo, el administrador debe liberar el anterior; si el usuario ingresa de nuevo en otra ventana, aquí se cierra la sesión con un aviso. Necesita el servidor 0.27.0 o posterior.
+
+### Fixed
+
+- **Compatibilidad declarada hasta QGIS 4** (0.15.7): `metadata.txt` declara `qgisMaximumVersion=4.99`; sin ese dato, QGIS 4 marcaba el plugin como incompatible.
+
 ## [0.15.6] - 2026-12-11
 
 ### Fixed
@@ -38,6 +57,7 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) 
 
 - Versión inicial del repositorio público: el plugin de QGIS de Nomade (`vahagis/`, versión 0.15.1), copiado desde `dannlebeau/plugin-Nomade`, con licencia GPL-2.0-or-later. Es el código que enlaza el repositorio oficial de QGIS.
 
+[0.20.0]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.6...v0.20.0
 [0.15.6]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.5...v0.15.6
 [0.15.5]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.4...v0.15.5
 [0.15.4]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.2...v0.15.4
