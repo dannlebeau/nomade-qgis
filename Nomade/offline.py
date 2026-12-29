@@ -30,6 +30,11 @@ def limite_path(territorio):
     return os.path.join(cache_dir(), "limite_{}.geojson".format("-".join(territorio)))
 
 
+def estilo_path(layer_id):
+    """Estilo QGIS (QML) de una capa, para aplicarlo también sin conexión."""
+    return os.path.join(cache_dir(), "estilo_{}.qml".format(layer_id))
+
+
 def servicio_path(layer_id, territorio):
     """Copia local de un servicio vectorial externo recortado al territorio."""
     return os.path.join(cache_dir(), "servicio_{}_{}.geojson".format(layer_id, "-".join(territorio)))

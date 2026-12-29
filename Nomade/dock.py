@@ -1,12 +1,13 @@
 """Panel lateral de Nomade: inicio de sesión y catálogo de capas."""
 
+import configparser
 import os
-from datetime import date, datetime
+from datetime import datetime, timedelta, timezone
 
 from qgis.PyQt.QtCore import Qt, QTimer, pyqtSignal
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import (
-    QComboBox, QDockWidget, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+    QApplication, QComboBox, QDockWidget, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QStackedWidget, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -14,17 +15,36 @@ from .layout import FORMATS as LAYOUT_FORMATS
 
 ICON = os.path.join(os.path.dirname(__file__), "icon.svg")
 FLAG = os.path.join(os.path.dirname(__file__), "flag.svg")
-VERSION = "0.10.0"  # mantener igual a metadata.txt
+
+
+def _metadata(clave):
+    """Lee un campo de metadata.txt, la única fuente de la versión del plugin."""
+    meta = configparser.ConfigParser(interpolation=None)
+    meta.read(os.path.join(os.path.dirname(__file__), "metadata.txt"), encoding="utf-8")
+    return meta.get("general", clave, fallback="")
+
+
+VERSION = _metadata("version")
+# Año de publicación de la versión actual, para la cita. Actualizarlo al publicar en un año nuevo.
+ANIO_VERSION = 2026
 TYPE_LABELS = {"geojson": "Vectorial", "xyz": "Mapa base", "wms": "WMS",
                "arcgis-feature": "ArcGIS vectorial", "arcgis-map": "ArcGIS mapa"}
 # Grupos del catálogo, en el orden en que se muestran. La categoría de cada capa es el subgrupo.
 # Los filtros por territorio y ámbito están en el portal master; aquí manda la licencia.
 GROUPS = [("base", "Mapas base"), ("transversal", "Transversal"), ("urbano", "Urbano"), ("rural", "Rural"),
-          ("ambiental", "Medio ambiente"), ("riesgos", "Riesgos"), ("servidores", "Servidores públicos")]
+          ("ambiental", "Medio ambiente"), ("riesgos", "Riesgos"), ("servidores", "Servidores públicos"),
+          ("ocuc", "OCUC · Gratis")]
 # Grupos de servidores 0.6.0.
 OLD_GROUPS = {"nacional": "transversal", "regional": "urbano", "comunal": "urbano"}
 PERFIL_AUTOR = "https://dannlebeau.github.io/ownroute.github.io/"
 PERFIL_EMPRESA = "https://www.geopolis.cl"
+
+
+def citation(italic=False):
+    """Referencia del plugin en formato APA 7 (software), con la versión de metadata.txt."""
+    title = "<i>Nomade</i>" if italic else "Nomade"
+    return "LeBeau, D. ({}). {} (Versión {}) [Complemento de QGIS]. Geopolis. {}".format(
+        ANIO_VERSION, title, VERSION, PERFIL_EMPRESA)
 
 
 def layer_group(layer):
@@ -49,25 +69,58 @@ def analysis_allowed(org):
     return org is None or bool(org.get("analisis"))
 
 
-def license_status(expires_at, today=None):
-    """Texto y color de la cuenta regresiva de la licencia, o None si no hay fecha."""
+def _plural(n, singular, plural):
+    return "{} {}".format(n, singular if n == 1 else plural)
+
+
+def license_status(expires_at, now=None):
+    """Texto y color del tiempo de uso que le queda a la licencia, en días y horas.
+
+    La licencia vale hasta el final del día de `expires_at`. El servidor compara
+    fechas en UTC, así que el corte es a las 00:00 UTC del día siguiente.
+    """
     if not expires_at:
-        return None
+        return "Licencia sin fecha de término", "#5f6368"
     try:
-        end = datetime.strptime(expires_at[:10], "%Y-%m-%d").date()
+        end_day = datetime.strptime(expires_at[:10], "%Y-%m-%d") + timedelta(days=1)
     except ValueError:
         return None
-    days = (end - (today or date.today())).days
-    if days < 0:
-        return "Licencia vencida", "#b3261e"
-    if days == 0:
-        text = "Fin de licencia: hoy"
-    elif days == 1:
-        text = "Fin de licencia: 1 día"
+    end = end_day.replace(tzinfo=timezone.utc)
+    left = end - (now or datetime.now(timezone.utc))
+    if left.total_seconds() <= 0:
+        return "Licencia vencida el {}".format(expires_at[:10]), "#b3261e"
+    days, hours = left.days, left.seconds // 3600
+    if days == 0 and hours == 0:
+        text = "Te queda menos de 1 hora de uso"
     else:
-        text = "Fin de licencia: {} días".format(days)
-    color = "#b3261e" if days <= 7 else "#b26a00" if days <= 30 else "#1b7f3b"
+        partes = [_plural(days, "día", "días")] if days else []
+        partes.append(_plural(hours, "hora", "horas"))
+        verbo = "queda" if partes[0].startswith("1 ") else "quedan"
+        text = "Te {} {} de uso".format(verbo, " y ".join(partes))
+    color = "#b3261e" if days < 7 else "#b26a00" if days < 30 else "#1b7f3b"
     return text, color
+
+
+def format_size(n_bytes):
+    """Peso legible con coma decimal: 340 MB, 1,2 GB."""
+    mb = n_bytes / 1024 ** 2
+    if mb < 1:
+        return "{} KB".format(max(1, round(n_bytes / 1024)))
+    if mb < 1024:
+        return "{} MB".format(("{:.0f}" if mb >= 10 else "{:.1f}").format(mb).replace(".", ","))
+    return "{} GB".format("{:.1f}".format(mb / 1024).replace(".", ","))
+
+
+def data_size_text(layers):
+    """«Datos disponibles: 1,2 GB» con el peso de las capas propias para el territorio de la licencia.
+
+    Suma el campo `peso` que manda el servidor (desde la 0.37.0). Sin ese campo, o si nada pesa, None.
+    """
+    pesos = [lyr.get("peso") for lyr in layers if isinstance(lyr.get("peso"), (int, float))]
+    total = sum(pesos)
+    if not total:
+        return None
+    return "Datos disponibles: {}".format(format_size(total))
 
 
 class VahaGISDock(QDockWidget):
@@ -138,6 +191,7 @@ class VahaGISDock(QDockWidget):
 
     @staticmethod
     def _credits():
+        """Pie del panel: autoría y, debajo, cómo citar el plugin."""
         label = QLabel(
             "Nomade {} · <a href='{}'>Dann LeBeau</a> by <a href='{}'>Geopolis</a>".format(
                 VERSION, PERFIL_AUTOR, PERFIL_EMPRESA))
@@ -145,7 +199,23 @@ class VahaGISDock(QDockWidget):
         label.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         label.setStyleSheet("color: #6b7280; font-size: 10px;")
-        return label
+
+        # El enlace "Copiar" no abre nada: copia la cita en texto plano al portapapeles.
+        cite = QLabel("Cómo citar: {} · <a href='copiar'>Copiar</a>".format(citation(italic=True)))
+        cite.setWordWrap(True)
+        cite.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        cite.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        cite.setStyleSheet("color: #6b7280; font-size: 10px;")
+        cite.setToolTip("Referencia en formato APA 7.")
+        cite.linkActivated.connect(lambda _link: QApplication.clipboard().setText(citation()))
+
+        footer = QWidget()
+        footer_layout = QVBoxLayout(footer)
+        footer_layout.setContentsMargins(0, 0, 0, 0)
+        footer_layout.setSpacing(2)
+        footer_layout.addWidget(label)
+        footer_layout.addWidget(cite)
+        return footer
 
     def _build_catalog(self):
         page = QWidget()
@@ -161,14 +231,12 @@ class VahaGISDock(QDockWidget):
         header.addWidget(chile)
         header.addWidget(QLabel("Chile"))
         header.addStretch()
-        self.license_label = QLabel()
-        self.license_label.hide()
-        header.addWidget(self.license_label)
         layout.addLayout(header)
         self._expires_at = None
-        # La cuenta regresiva se recalcula sola (por si QGIS queda abierto de un día para otro).
+        self._has_org = False
+        # El tiempo restante se recalcula solo, cada minuto (por si QGIS queda abierto).
         self._license_timer = QTimer(self)
-        self._license_timer.setInterval(10 * 60 * 1000)
+        self._license_timer.setInterval(60 * 1000)
         self._license_timer.timeout.connect(self._update_license)
 
         self.offline_label = QLabel()
@@ -181,6 +249,17 @@ class VahaGISDock(QDockWidget):
         self.account_label = QLabel()
         self.account_label.setWordWrap(True)
         layout.addWidget(self.account_label)
+        # Peso de los datos propios del catálogo para el territorio de la licencia, sobre el tiempo de uso.
+        self.data_label = QLabel()
+        self.data_label.setToolTip(
+            "Peso de las capas GeoJSON de Nomade para el territorio de tu licencia. "
+            "No incluye los mapas base ni los servicios externos.")
+        self.data_label.hide()
+        layout.addWidget(self.data_label)
+        # Tiempo de uso que le queda a la licencia, bajo el nombre del plan.
+        self.license_label = QLabel()
+        self.license_label.hide()
+        layout.addWidget(self.license_label)
 
         self.territorios = None
         self.catalog = []  # capas del catálogo vigente (para el mapa base por defecto)
@@ -286,9 +365,8 @@ class VahaGISDock(QDockWidget):
         org_text = ""
         if org:
             org_text = "<br>{} · plan {}".format(org["name"], org.get("plan_name") or org["plan"])
-            if org.get("expires_at"):
-                org_text += " · vence {}".format(org["expires_at"])
         self.account_label.setText("<b>{}</b>{}".format(user["name"], org_text))
+        self._has_org = bool(org)
         self._expires_at = (org or {}).get("expires_at")
         self._update_license()
         self.offline_label.setText(offline_note or "")
@@ -297,6 +375,9 @@ class VahaGISDock(QDockWidget):
         self.analysis_button.setVisible(analysis_allowed(org))
 
         self.catalog = list(layers)
+        data_text = data_size_text(self.catalog)
+        self.data_label.setText(data_text or "")
+        self.data_label.setVisible(bool(data_text))
         self.tree.clear()
         tops, subs = {}, {}
         labels = dict(GROUPS)
@@ -312,7 +393,7 @@ class VahaGISDock(QDockWidget):
                 font.setBold(True)
                 top.setFont(0, font)
                 # Mapas base y servidores parten cerrados: son listas largas y no dependen del territorio.
-                top.setExpanded(key not in ("base", "servidores"))
+                top.setExpanded(key not in ("base", "servidores", "ocuc"))
                 tops[key] = top
             group = subs.get((key, layer["category"]))
             if group is None and layer["category"] == top.text(0):
@@ -320,7 +401,7 @@ class VahaGISDock(QDockWidget):
             if group is None:
                 group = QTreeWidgetItem(top, [layer["category"]])
                 group.setFlags(Qt.ItemFlag.ItemIsEnabled)
-                group.setExpanded(key != "servidores")  # los ministerios parten cerrados: son muchos
+                group.setExpanded(key not in ("servidores", "ocuc"))  # ministerios y temas del OCUC: son muchos
                 subs[(key, layer["category"])] = group
             item = QTreeWidgetItem(group, [layer["name"], TYPE_LABELS.get(layer["type"], layer["type"])])
             item.setData(0, Qt.ItemDataRole.UserRole, layer)
@@ -359,18 +440,23 @@ class VahaGISDock(QDockWidget):
             self.set_status("Selecciona una capa del catálogo.")
 
     def _update_license(self):
-        status = license_status(self._expires_at)
+        status = license_status(self._expires_at) if self._has_org else None
         if not status:
             self.license_label.hide()
             self._license_timer.stop()
             return
         text, color = status
+        if self._expires_at and not text.startswith("Licencia vencida"):
+            text += " · hasta el {}".format(self._expires_at[:10])
         self.license_label.setText(text)
-        self.license_label.setToolTip("Vencimiento de la licencia de tu organización: {}".format(self._expires_at[:10]))
-        self.license_label.setStyleSheet(
-            "color:{0}; border:1px solid {0}; border-radius:9px; padding:1px 7px; font-weight:bold;".format(color))
+        self.license_label.setToolTip(
+            "Tiempo de uso que le queda a la licencia de tu organización. Se actualiza cada minuto.")
+        self.license_label.setStyleSheet("color:{}; font-weight:bold;".format(color))
         self.license_label.show()
-        self._license_timer.start()
+        if self._expires_at:
+            self._license_timer.start()
+        else:
+            self._license_timer.stop()
 
     def _apply_filters(self, *_):
         """Muestra solo las capas que coinciden con el texto buscado y tocan el territorio de la licencia."""

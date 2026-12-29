@@ -1,10 +1,11 @@
 [general]
 name=Nomade
 qgisMinimumVersion=3.16
+qgisMaximumVersion=4.99
 supportsQt6=True
 description=Plataforma SIG chilena: datos territoriales oficiales de Chile y herramientas profesionales sobre QGIS.
 about=Nomade reúne en QGIS la información territorial de Chile (IDE Chile y otras fuentes públicas) en GeoJSON, más liviano y rápido que el Shapefile. Las capas se organizan en mapas base abiertos, servidores públicos por ministerio (ArcGIS REST y WMS) y capas nacionales, regionales y comunales, incluyen metadatos ISO 19115/19139 según el perfil LAMP v2 del SNIT y se entregan según el plan: Básico y Pro para todo Chile, Institucional limitado a las comunas de cada municipio. Funciona sin conexión con las capas ya descargadas mientras la licencia esté vigente. Diseñado para municipalidades, consultoras y servicios públicos. Requiere una cuenta Nomade con licencia activa.
-version=0.15.6
+version=0.20.0
 author=Dann LeBeau by Geopolis
 email=jcordova@geopolis.cl
 homepage=https://www.geopolis.cl/territorio-nomade
@@ -17,6 +18,12 @@ deprecated=False
 hasProcessingProvider=no
 tags=chile, ide chile, snit, municipios, catastro, planificación territorial, geojson, metadatos, iso 19115
 changelog=
+    0.20.0 - Las capas que tienen un estilo propio en Nomade llegan ya dibujadas como corresponde, sin cargar el .qml a mano (por ejemplo, las empresas del SII separadas por el destino del predio). El estilo queda guardado para usarlo también sin conexión. Necesario desde la versión 0.41.0 del servidor; con uno anterior las capas se cargan como siempre.
+    0.19.0 - Sobre el tiempo de uso, el panel muestra cuántos datos de Nomade tienes disponibles para el territorio de tu licencia (Datos disponibles: X GB). Necesario desde la versión 0.37.0 del servidor; con uno anterior la línea no aparece.
+    0.18.0 - Un equipo y una sesión activa por usuario: el plugin envía un identificador de esta instalación de QGIS al ingresar. Para usar otro equipo, el administrador debe liberar el anterior. Si tu usuario ingresa de nuevo en otra ventana, aquí se cierra la sesión con un aviso. Necesario desde la versión 0.27.0 del servidor.
+    0.17.0 - Bajo la autoría, el panel muestra cómo citar el plugin en formato APA 7, con un enlace que copia la cita. El pie muestra la versión real del plugin (antes decía 0.10.0).
+    0.16.0 - Bajo el plan aparece el tiempo de uso que le queda a la licencia, en días y horas, y se actualiza cada minuto. Nueva carpeta OCUC · Gratis.
+    0.15.7 - Se declara compatible hasta QGIS 4 (qgisMaximumVersion=4.99): sin ese dato, QGIS 4 lo marcaba como incompatible. Se puede instalar y actualizar desde el repositorio propio https://territorionomade.cl/plugin/plugins.xml.
     0.15.6 - Compatibilidad con Qt6 (QGIS 4): los valores de Qt y QGIS se escriben con su nombre completo. Sin cambios de funcionamiento.
     0.15.5 - Calidad: nombres de variables más claros (avisos E741 y F401 de flake8 en el repositorio oficial). Sin cambios de funcionamiento.
     0.15.4 - Seguridad: el campo Servidor solo acepta direcciones http:// o https://; el token de la sesión se borra de la configuración al cerrar sesión.
