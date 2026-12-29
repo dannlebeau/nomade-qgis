@@ -3,9 +3,9 @@ name=Nomade
 qgisMinimumVersion=3.16
 qgisMaximumVersion=4.99
 supportsQt6=True
-description=Plataforma SIG chilena: datos territoriales oficiales de Chile y herramientas profesionales sobre QGIS.
-about=Nomade reúne en QGIS la información territorial de Chile (IDE Chile y otras fuentes públicas) en GeoJSON, más liviano y rápido que el Shapefile. Las capas se organizan en mapas base abiertos, servidores públicos por ministerio (ArcGIS REST y WMS) y capas nacionales, regionales y comunales, incluyen metadatos ISO 19115/19139 según el perfil LAMP v2 del SNIT y se entregan según el plan: Básico y Pro para todo Chile, Institucional limitado a las comunas de cada municipio. Funciona sin conexión con las capas ya descargadas mientras la licencia esté vigente. Diseñado para municipalidades, consultoras y servicios públicos. Requiere una cuenta Nomade con licencia activa.
-version=0.20.0
+description=Chilean GIS platform: official territorial data of Chile and professional tools inside QGIS.
+about=Nomade brings Chile's territorial data into QGIS (IDE Chile and other public sources) as GeoJSON, lighter and faster than Shapefile. Layers are organised into open base maps, public servers by ministry (ArcGIS REST and WMS) and national, regional and municipal layers; they carry ISO 19115/19139 metadata following the SNIT LAMP v2 profile and are delivered according to the plan: Basic and Pro cover all of Chile, Institutional is limited to the municipalities of each local government. It works offline with the layers already downloaded while the licence is valid. Built for municipalities, consultancies and public agencies. Requires a Nomade account with an active licence. Español: Nomade reúne en QGIS la información territorial de Chile (IDE Chile y otras fuentes públicas) en GeoJSON, más liviano y rápido que el Shapefile. Requiere una cuenta Nomade con licencia activa.
+version=0.20.1
 author=Dann LeBeau by Geopolis
 email=jcordova@geopolis.cl
 homepage=https://www.geopolis.cl/territorio-nomade
@@ -13,11 +13,12 @@ repository=https://github.com/dannlebeau/nomade-qgis
 tracker=https://github.com/dannlebeau/nomade-qgis/issues
 category=Web
 icon=icon.png
-experimental=True
+experimental=False
 deprecated=False
 hasProcessingProvider=no
 tags=chile, ide chile, snit, municipios, catastro, planificación territorial, geojson, metadatos, iso 19115
 changelog=
+    0.20.1 - El complemento deja de estar marcado como experimental, así que QGIS ya lo muestra sin activar los complementos experimentales. La descripción pasa al inglés, como pide el repositorio oficial de QGIS; el resumen en español queda al final de «about». Sin cambios de funcionamiento.
     0.20.0 - Las capas que tienen un estilo propio en Nomade llegan ya dibujadas como corresponde, sin cargar el .qml a mano (por ejemplo, las empresas del SII separadas por el destino del predio). El estilo queda guardado para usarlo también sin conexión. Necesario desde la versión 0.41.0 del servidor; con uno anterior las capas se cargan como siempre.
     0.19.0 - Sobre el tiempo de uso, el panel muestra cuántos datos de Nomade tienes disponibles para el territorio de tu licencia (Datos disponibles: X GB). Necesario desde la versión 0.37.0 del servidor; con uno anterior la línea no aparece.
     0.18.0 - Un equipo y una sesión activa por usuario: el plugin envía un identificador de esta instalación de QGIS al ingresar. Para usar otro equipo, el administrador debe liberar el anterior. Si tu usuario ingresa de nuevo en otra ventana, aquí se cierra la sesión con un aviso. Necesario desde la versión 0.27.0 del servidor.
