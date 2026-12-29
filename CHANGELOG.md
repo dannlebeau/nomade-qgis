@@ -4,6 +4,15 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
 El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.20.1] - 2026-12-29
+
+Plugin 0.20.1, copiado desde `joma-labs/nomade`. Solo cambia `metadata.txt`: ninguna línea de código.
+
+### Changed
+
+- **El complemento deja de declararse experimental** (`experimental=False`): con la marca anterior, QGIS solo lo mostraba a quien activara los complementos experimentales en la configuración, y en plugins.qgis.org aparecía con la etiqueta "Experimental".
+- **La descripción pasa al inglés** (`description` y `about`), como exige el repositorio oficial de QGIS para publicar un complemento. El resumen en español queda al final de `about`, precedido de `Español:`, porque los usuarios del plugin son chilenos.
+
 ## [0.20.0] - 2026-12-29
 
 Sincronización con el código del plugin que publica el servidor, seis versiones después de la 0.15.6. Plugin 0.20.0, copiado desde `joma-labs/nomade`.
@@ -57,6 +66,7 @@ Sincronización con el código del plugin que publica el servidor, seis versione
 
 - Versión inicial del repositorio público: el plugin de QGIS de Nomade (`vahagis/`, versión 0.15.1), copiado desde `dannlebeau/plugin-Nomade`, con licencia GPL-2.0-or-later. Es el código que enlaza el repositorio oficial de QGIS.
 
+[0.20.1]: https://github.com/dannlebeau/nomade-qgis/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.6...v0.20.0
 [0.15.6]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.5...v0.15.6
 [0.15.5]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.4...v0.15.5
