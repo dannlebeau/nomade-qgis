@@ -4,6 +4,14 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
 El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.20.2] - 2026-12-29
+
+Plugin 0.20.2, copiado desde `joma-labs/nomade`. Solo cambia `metadata.txt`: ninguna línea de código.
+
+### Removed
+
+- El campo `supportsQt6` sale de `Nomade/metadata.txt`. plugins.qgis.org lo declaró obsoleto y ya no lo usa: la compatibilidad con QGIS 4 se determina solo por `qgisMaximumVersion`, que el plugin declara en `4.99`. Sin cambios de funcionamiento.
+
 ## [0.20.1] - 2026-12-29
 
 Plugin 0.20.1, copiado desde `joma-labs/nomade`. Solo cambia `metadata.txt`: ninguna línea de código.
@@ -66,6 +74,7 @@ Sincronización con el código del plugin que publica el servidor, seis versione
 
 - Versión inicial del repositorio público: el plugin de QGIS de Nomade (`vahagis/`, versión 0.15.1), copiado desde `dannlebeau/plugin-Nomade`, con licencia GPL-2.0-or-later. Es el código que enlaza el repositorio oficial de QGIS.
 
+[0.20.2]: https://github.com/dannlebeau/nomade-qgis/compare/v0.20.1...v0.20.2
 [0.20.1]: https://github.com/dannlebeau/nomade-qgis/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.6...v0.20.0
 [0.15.6]: https://github.com/dannlebeau/nomade-qgis/compare/v0.15.5...v0.15.6
